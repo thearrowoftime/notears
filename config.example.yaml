@@ -1,4 +1,5 @@
 # Copy to config.yaml and adjust for your lab.
+# Tuned for https://github.com/thearrowoftime/small-homelab-boi
 # Default posture: SAFE — no mutations without --live + --confirm.
 
 safety:
@@ -15,7 +16,7 @@ safety:
   # Never touch these — control plane + self name protected even if listed under targets.
   deny_containers:
     - notears
-    - homelab-master
+    - shb-master
   deny_hosts:
     - master
   deny_services:
@@ -24,20 +25,21 @@ safety:
     - k3s
   deny_isolate_targets:
     - master
-    - homelab-master
+    - shb-master
     - 127.0.0.1
     - localhost
   confirm_phrase: "I UNDERSTAND THIS WILL BREAK THINGS"
 
 targets:
+  # Docker container_name values from small-homelab-boi/docker/docker-compose.yml
   containers:
-    - name: homelab-master
+    - name: shb-master
       role: server
       chaos_weight: 0
-    - name: homelab-worker1
+    - name: shb-worker1
       role: agent
       chaos_weight: 2
-    - name: homelab-worker2
+    - name: shb-worker2
       role: agent
       chaos_weight: 2
 
@@ -47,7 +49,8 @@ targets:
       ssh_host: 127.0.0.1
       ssh_port: 2222
       ssh_user: ansible
-      ssh_key: ../homelab-ansible-k8s/docker/ssh/id_ed25519
+      # Relative to the notears repo root when cloned next to small-homelab-boi
+      ssh_key: ../small-homelab-boi/docker/ssh/id_ed25519
       interfaces: [eth0]
       services: [k3s-agent, containerd]
       chaos_weight: 2
@@ -56,7 +59,7 @@ targets:
       ssh_host: 127.0.0.1
       ssh_port: 2223
       ssh_user: ansible
-      ssh_key: ../homelab-ansible-k8s/docker/ssh/id_ed25519
+      ssh_key: ../small-homelab-boi/docker/ssh/id_ed25519
       interfaces: [eth0]
       services: [k3s-agent, containerd]
       chaos_weight: 2
@@ -65,21 +68,20 @@ targets:
       ssh_host: 127.0.0.1
       ssh_port: 2221
       ssh_user: ansible
-      ssh_key: ../homelab-ansible-k8s/docker/ssh/id_ed25519
+      ssh_key: ../small-homelab-boi/docker/ssh/id_ed25519
       interfaces: [eth0]
       services: [k3s, containerd]
       chaos_weight: 0
       allow_actions: []
 
   isolate_targets:
-    - 10.42.0.0/16
+    - 10.42.0.0/16   # default k3s pod CIDR
     - worker1
     - worker2
 
 monitoring:
   prometheus_url: http://127.0.0.1:30090
-  # kubectl -n monitoring port-forward svc/kps-kube-prometheus-stack-alertmanager 9093:9093
-  alertmanager_api: http://127.0.0.1:9093
+  alertmanager_api: http://127.0.0.1:30093
   grafana_url: http://127.0.0.1:30030
   query_timeout_seconds: 15
   detection_timeout_seconds: 180

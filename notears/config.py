@@ -37,13 +37,19 @@ class SafetyConfig(BaseModel):
     # When true: never kill/stop control-plane containers or network-fault the master.
     protect_control_plane: bool = True
     deny_containers: list[str] = Field(
-        default_factory=lambda: ["notears", "homelab-master"]
+        default_factory=lambda: ["notears", "shb-master", "homelab-master"]
     )
     deny_hosts: list[str] = Field(default_factory=lambda: ["master"])
     deny_services: list[str] = Field(default_factory=lambda: ["ssh", "sshd", "k3s"])
     # Host/CIDR names that must never appear as isolate destinations.
     deny_isolate_targets: list[str] = Field(
-        default_factory=lambda: ["master", "homelab-master", "127.0.0.1", "localhost"]
+        default_factory=lambda: [
+            "master",
+            "shb-master",
+            "homelab-master",
+            "127.0.0.1",
+            "localhost",
+        ]
     )
     confirm_phrase: str = "I UNDERSTAND THIS WILL BREAK THINGS"
 
@@ -75,7 +81,7 @@ class TargetsConfig(BaseModel):
 
 class MonitoringConfig(BaseModel):
     prometheus_url: str = "http://127.0.0.1:30090"
-    alertmanager_api: str = "http://127.0.0.1:9093"
+    alertmanager_api: str = "http://127.0.0.1:30093"
     grafana_url: str = "http://127.0.0.1:30030"
     query_timeout_seconds: int = 15
     detection_timeout_seconds: int = 180

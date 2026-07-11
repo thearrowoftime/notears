@@ -4,6 +4,9 @@ Safe chaos engineering + detection validation for homelab k3s / Prometheus stack
 
 Inspired by Netflix Chaos Monkey — with guardrails so you (ideally) shed **no tears**.
 
+**Designed to pair with** [small-homelab-boi](https://github.com/thearrowoftime/small-homelab-boi)
+(Docker “VMs” + Ansible + k3s + kube-prometheus-stack).
+
 | Mode | Job |
 |------|-----|
 | **Chaos** | Randomly or deliberately stop containers, restart services, disable interfaces, break DNS, or isolate hosts/CIDRs inside a test window — and **always restore**. |
@@ -14,11 +17,29 @@ Default posture: **dry-run**. Mutations require `--live` plus a confirmation phr
 ## Safety (defaults)
 
 - No `--live` / no `--confirm` → **zero mutations**
-- `protect_control_plane: true` + deny-lists: leaves `homelab-master` / `master` alone
+- `protect_control_plane: true` + deny-lists: leaves `shb-master` / host `master` alone
 - `k3s`, `ssh`, `sshd` denied as restart targets
 - Fault duration clamped (`min` / `max_duration_seconds`)
 - Restore in `finally` (including Ctrl+C) + retry + host-side watchdogs
 - `notears recover` for emergency healing (also gated by `--live`)
+
+## Compatibility with small-homelab-boi
+
+| Lab | NoTears |
+|-----|---------|
+| Containers `shb-worker1` / `shb-worker2` | `kill_container` targets |
+| SSH ports `2222` / `2223` | service / DNS / network chaos |
+| Prometheus `localhost:30090` | PromQL expectations |
+| Alertmanager `localhost:30093` | alert expectations |
+| SSH key `../small-homelab-boi/docker/ssh/id_ed25519` | default `config.example.yaml` path |
+
+Clone both repos as siblings:
+
+```text
+~/Projects/
+  small-homelab-boi/
+  notears/
+```
 
 ## Install
 
@@ -32,7 +53,7 @@ pip install -e ".[dev]"
 cp config.example.yaml config.yaml
 ```
 
-Edit `config.yaml` (SSH keys, Prometheus / Alertmanager URLs, deny-lists).
+Edit `config.yaml` if your lab path or NodePorts differ.
 
 ## Quick start
 
@@ -40,7 +61,7 @@ Edit `config.yaml` (SSH keys, Prometheus / Alertmanager URLs, deny-lists).
 notears -c config.yaml doctor
 notears -c config.yaml detect list
 notears -c config.yaml chaos once
-notears -c config.yaml chaos once -a kill_container -t homelab-worker2
+notears -c config.yaml chaos once -a kill_container -t shb-worker2
 notears -c config.yaml detect run
 
 # LIVE — actually mutates the lab

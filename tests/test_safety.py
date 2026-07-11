@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def cfg() -> AppConfig:
-    return load_config(ROOT / "config.yaml")
+    return load_config(ROOT / "config.example.yaml")
 
 
 def test_clamp_duration(cfg: AppConfig) -> None:
@@ -50,7 +50,7 @@ def test_dry_run_never_calls_inject(cfg: AppConfig) -> None:
             raise AssertionError("restore must not run in dry-run")
 
     with patch.object(engine, "build_action", return_value=Boom()):
-        result = engine.run_once("kill_container", target="homelab-worker1", duration=5)
+        result = engine.run_once("kill_container", target="shb-worker1", duration=5)
     assert result.dry_run is True
     assert result.ok is True
     assert "dry-run" in result.detail
@@ -70,7 +70,7 @@ def test_master_container_blocked(cfg: AppConfig) -> None:
     gate = SafetyGate(cfg, live=False)
     engine = ChaosEngine(cfg, gate, ROOT)
     with pytest.raises(PermissionError, match="not eligible"):
-        engine.build_action("kill_container", target="homelab-master")
+        engine.build_action("kill_container", target="shb-master")
 
 
 def test_master_host_network_blocked(cfg: AppConfig) -> None:
@@ -100,9 +100,9 @@ def test_isolate_master_denied(cfg: AppConfig) -> None:
 def test_eligible_kill_targets_exclude_master(cfg: AppConfig) -> None:
     gate = SafetyGate(cfg, live=False)
     names = [c.name for c in cfg.targets.containers if gate.container_is_safe(c)]
-    assert "homelab-master" not in names
-    assert "homelab-worker1" in names
-    assert "homelab-worker2" in names
+    assert "shb-master" not in names
+    assert "shb-worker1" in names
+    assert "shb-worker2" in names
 
 
 def test_window_blocks_outside(cfg: AppConfig) -> None:
@@ -155,5 +155,6 @@ def test_assert_can_mutate_blocks_dry_run(cfg: AppConfig) -> None:
 def test_example_config_loads() -> None:
     cfg = load_config(ROOT / "config.example.yaml")
     assert cfg.safety.protect_control_plane is True
-    assert "homelab-master" in cfg.safety.deny_containers
+    assert "shb-master" in cfg.safety.deny_containers
     assert "master" in cfg.safety.deny_hosts
+    assert cfg.monitoring.alertmanager_api.endswith(":30093")

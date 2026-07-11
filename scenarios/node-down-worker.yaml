@@ -4,7 +4,7 @@ description: >
   Stop a worker container and expect kube-prometheus-stack to surface a
   node/target-down style signal, plus a matching Alertmanager alert when rules fire.
 action: kill_container
-target: homelab-worker1
+target: shb-worker1
 duration_seconds: 120
 detection_timeout_seconds: 180
 tags: [availability, kubernetes]
