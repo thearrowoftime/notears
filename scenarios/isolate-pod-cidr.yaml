@@ -1,0 +1,18 @@
+id: isolate-pod-cidr
+name: Isolate pod CIDR from worker
+description: >
+  From worker1, DROP traffic to the pod CIDR. Validates network-partition style
+  monitoring (peer down, endpoint failures). Tune isolate target in config.yaml.
+action: isolate_host
+target: worker1:10.42.0.0/16
+duration_seconds: 90
+detection_timeout_seconds: 150
+tags: [network, partition]
+expectations:
+  - kind: prometheus
+    description: Some scrape targets or peer metrics go down during partition
+    promql: 'up == 0'
+  - kind: alertmanager
+    description: TargetDown (or your network partition alert)
+    alertname: TargetDown
+    labels: {}

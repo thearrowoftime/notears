@@ -1,0 +1,100 @@
+# Copy to config.yaml and adjust for your lab.
+# Default posture: SAFE — no mutations without --live + --confirm.
+
+safety:
+  dry_run: true
+  protect_control_plane: true
+  allowed_windows:
+    - start: "09:00"
+      end: "22:00"
+      weekdays: [0, 1, 2, 3, 4, 5, 6]  # Mon=0 .. Sun=6
+  max_concurrent_actions: 1
+  default_duration_seconds: 60
+  min_duration_seconds: 5
+  max_duration_seconds: 180
+  # Never touch these — control plane + self name protected even if listed under targets.
+  deny_containers:
+    - notears
+    - homelab-master
+  deny_hosts:
+    - master
+  deny_services:
+    - ssh
+    - sshd
+    - k3s
+  deny_isolate_targets:
+    - master
+    - homelab-master
+    - 127.0.0.1
+    - localhost
+  confirm_phrase: "I UNDERSTAND THIS WILL BREAK THINGS"
+
+targets:
+  containers:
+    - name: homelab-master
+      role: server
+      chaos_weight: 0
+    - name: homelab-worker1
+      role: agent
+      chaos_weight: 2
+    - name: homelab-worker2
+      role: agent
+      chaos_weight: 2
+
+  hosts:
+    - name: worker1
+      role: agent
+      ssh_host: 127.0.0.1
+      ssh_port: 2222
+      ssh_user: ansible
+      ssh_key: ../homelab-ansible-k8s/docker/ssh/id_ed25519
+      interfaces: [eth0]
+      services: [k3s-agent, containerd]
+      chaos_weight: 2
+    - name: worker2
+      role: agent
+      ssh_host: 127.0.0.1
+      ssh_port: 2223
+      ssh_user: ansible
+      ssh_key: ../homelab-ansible-k8s/docker/ssh/id_ed25519
+      interfaces: [eth0]
+      services: [k3s-agent, containerd]
+      chaos_weight: 2
+    - name: master
+      role: server
+      ssh_host: 127.0.0.1
+      ssh_port: 2221
+      ssh_user: ansible
+      ssh_key: ../homelab-ansible-k8s/docker/ssh/id_ed25519
+      interfaces: [eth0]
+      services: [k3s, containerd]
+      chaos_weight: 0
+      allow_actions: []
+
+  isolate_targets:
+    - 10.42.0.0/16
+    - worker1
+    - worker2
+
+monitoring:
+  prometheus_url: http://127.0.0.1:30090
+  # kubectl -n monitoring port-forward svc/kps-kube-prometheus-stack-alertmanager 9093:9093
+  alertmanager_api: http://127.0.0.1:9093
+  grafana_url: http://127.0.0.1:30030
+  query_timeout_seconds: 15
+  detection_timeout_seconds: 180
+  poll_interval_seconds: 10
+
+chaos:
+  action_weights:
+    kill_container: 2
+    restart_service: 3
+    disable_interface: 1
+    break_dns: 1
+    isolate_host: 1
+  interval_seconds_min: 60
+  interval_seconds_max: 180
+
+detection:
+  scenarios_dir: scenarios
+  reports_dir: reports

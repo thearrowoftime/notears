@@ -1,0 +1,20 @@
+id: node-down-worker
+name: Worker node down (container kill)
+description: >
+  Stop a worker container and expect kube-prometheus-stack to surface a
+  node/target-down style signal, plus a matching Alertmanager alert when rules fire.
+action: kill_container
+target: homelab-worker1
+duration_seconds: 120
+detection_timeout_seconds: 180
+tags: [availability, kubernetes]
+expectations:
+  - kind: prometheus
+    description: Prometheus sees a down/unreachable target related to the worker
+    # Adjust job/instance labels to match your scrape config.
+    promql: 'up{job=~".*node.*|.*kubelet.*"} == 0'
+  - kind: alertmanager
+    description: Alertmanager fires a node/target down alert
+    # Common kube-prometheus-stack alert names — rename if your rules differ.
+    alertname: TargetDown
+    labels: {}

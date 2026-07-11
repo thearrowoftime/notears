@@ -1,0 +1,20 @@
+id: dns-break-worker
+name: Break DNS on worker
+description: >
+  Point worker1 resolv.conf at 127.0.0.1. Useful to validate DNS / CoreDNS /
+  node-problem style detections if you scrape node_dns or similar exporters.
+action: break_dns
+target: worker1
+duration_seconds: 90
+detection_timeout_seconds: 150
+tags: [dns, network]
+expectations:
+  - kind: prometheus
+    description: Custom — replace with a PromQL that your lab actually exposes for DNS failures
+    # Placeholder: count of failed DNS lookups if node_exporter / blackbox is configured.
+    # Change this to a metric you really collect, otherwise the scenario will FAIL (by design).
+    promql: 'probe_success{job="blackbox-dns"} == 0 or node_dns_failure_total > 0'
+  - kind: alertmanager
+    description: Alert that should fire when DNS is broken (customize alertname)
+    alertname: DNSResolutionFailure
+    labels: {}

@@ -1,0 +1,18 @@
+id: k3s-agent-restart
+name: k3s-agent service restart
+description: >
+  Restart k3s-agent on worker2. Expect brief scrape gaps and/or KubeNodeNotReady
+  style symptoms if the node flaps long enough.
+action: restart_service
+target: worker2:k3s-agent
+duration_seconds: 30
+detection_timeout_seconds: 120
+tags: [service, kubernetes]
+expectations:
+  - kind: prometheus
+    description: Node or kubelet up metric dips / is absent briefly
+    promql: 'up{instance=~".*worker2.*"} == 0 or absent(up{instance=~".*worker2.*"})'
+  - kind: alertmanager
+    description: Optional — alert if your rules cover agent restarts
+    alertname: KubeNodeNotReady
+    labels: {}
