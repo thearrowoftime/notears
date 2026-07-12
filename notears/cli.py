@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -154,7 +155,64 @@ def doctor(ctx: typer.Context) -> None:
 
     scenarios = load_scenarios(config_dir / cfg.detection.scenarios_dir)
     table.add_row("scenarios", str(len(scenarios)))
+
+    # Optional companion: sneaky-boi secret scan on sibling lab + this config dir.
+    table.add_row("sneaky-boi", _doctor_sneaky_boi(config_dir))
+
     console.print(table)
+
+
+def _doctor_sneaky_boi(config_dir: Path) -> str:
+    """Run sneaky-boi if installed; never fail doctor hard — report status only."""
+    import shutil
+    import subprocess
+
+    lab = (config_dir / "../small-homelab-boi").resolve()
+    targets: list[str] = [str(config_dir)]
+    if lab.is_dir():
+        for sub in ("ansible", "docker"):
+            p = lab / sub
+            if p.is_dir():
+                targets.append(str(p))
+
+    exe = shutil.which("sneaky-boi")
+    cmd: list[str]
+    if exe:
+        cmd = [exe, *targets, "--only", "env,compose,ansible,k8s,generic", "--no-fail", "-q"]
+    else:
+        try:
+            import sneaky_boi  # noqa: F401
+        except ImportError:
+            return "not installed (optional — https://github.com/thearrowoftime/sneaky-boi)"
+        cmd = [
+            sys.executable,
+            "-m",
+            "sneaky_boi",
+            *targets,
+            "--only",
+            "env,compose,ansible,k8s,generic",
+            "--no-fail",
+            "-q",
+        ]
+
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        return f"error: {exc}"
+
+    # With --no-fail, exit 0 always when the tool ran; parse stderr for findings count.
+    combined = (result.stderr or "") + (result.stdout or "")
+    if result.returncode == 2:
+        return f"error (exit 2): {combined.strip()[:120] or 'see sneaky-boi output'}"
+    if "Found " in combined and "potential secret" in combined:
+        # Extract first line that mentions findings.
+        for line in combined.splitlines():
+            if "potential secret" in line:
+                return f"[yellow]{line.strip()}[/]"
+        return "[yellow]findings present — run sneaky-boi manually[/]"
+    if "No secrets detected" in combined or result.returncode == 0:
+        return "ok (no secrets detected)"
+    return f"ran (exit {result.returncode})"
 
 
 @app.command("recover")
