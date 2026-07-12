@@ -1,6 +1,6 @@
 # Copy to config.yaml and adjust for your lab.
 # Tuned for https://github.com/thearrowoftime/small-homelab-boi
-# Default posture: SAFE — no mutations without --live + --confirm.
+# Default posture: SAFE - no mutations without --live + --confirm.
 
 safety:
   dry_run: true
@@ -13,7 +13,7 @@ safety:
   default_duration_seconds: 60
   min_duration_seconds: 5
   max_duration_seconds: 180
-  # Never touch these — control plane + self name protected even if listed under targets.
+  # Never touch these - control plane + self name protected even if listed under targets.
   deny_containers:
     - notears
     - shb-master

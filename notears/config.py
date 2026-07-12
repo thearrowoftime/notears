@@ -31,7 +31,7 @@ class SafetyConfig(BaseModel):
     allowed_windows: list[TimeWindow] = Field(default_factory=list)
     max_concurrent_actions: int = 1
     default_duration_seconds: int = 120
-    # Hard ceiling — CLI/engine will clamp any longer request.
+    # Hard ceiling - CLI/engine will clamp any longer request.
     max_duration_seconds: int = 300
     min_duration_seconds: int = 5
     # When true: never kill/stop control-plane containers or network-fault the master.

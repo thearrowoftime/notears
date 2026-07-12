@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "notears"
 version = "0.1.0"
-description = "NoTears — safe chaos engineering + detection validation for homelab k3s / Prometheus stacks"
+description = "NoTears - safe chaos engineering + detection validation for homelab k3s / Prometheus stacks"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

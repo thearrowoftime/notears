@@ -48,7 +48,7 @@ class KillContainerAction(ChaosAction):
         return f"stopped container {self.container} (watchdog start in ~{self.duration_seconds + 15}s)"
 
     def restore(self) -> str:
-        # Idempotent — safe if watchdog already started it.
+        # Idempotent - safe if watchdog already started it.
         result = docker("start", self.container, check=False)
         if result.ok or "already" in (result.stderr + result.stdout).lower():
             # Verify running

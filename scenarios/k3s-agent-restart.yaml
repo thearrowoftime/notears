@@ -13,6 +13,6 @@ expectations:
     description: Node or kubelet up metric dips / is absent briefly
     promql: 'up{instance=~".*worker2.*"} == 0 or absent(up{instance=~".*worker2.*"})'
   - kind: alertmanager
-    description: Optional — alert if your rules cover agent restarts
+    description: Optional - alert if your rules cover agent restarts
     alertname: KubeNodeNotReady
     labels: {}

@@ -15,6 +15,6 @@ expectations:
     promql: 'up{job=~".*node.*|.*kubelet.*"} == 0'
   - kind: alertmanager
     description: Alertmanager fires a node/target down alert
-    # Common kube-prometheus-stack alert names — rename if your rules differ.
+    # Common kube-prometheus-stack alert names - rename if your rules differ.
     alertname: TargetDown
     labels: {}

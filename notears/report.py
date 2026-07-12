@@ -20,7 +20,7 @@ def write_report(directory: Path, prefix: str, payload: dict[str, Any]) -> Path:
 
 
 def print_chaos_summary(report: dict[str, Any]) -> None:
-    table = Table(title="NoTears chaos — session")
+    table = Table(title="NoTears chaos - session")
     table.add_column("Action")
     table.add_column("Target")
     table.add_column("OK")
@@ -40,7 +40,7 @@ def print_chaos_summary(report: dict[str, Any]) -> None:
 
 
 def print_validation_summary(report: dict[str, Any]) -> None:
-    table = Table(title="NoTears detect — results")
+    table = Table(title="NoTears detect - results")
     table.add_column("Scenario")
     table.add_column("Passed")
     table.add_column("Expectations")

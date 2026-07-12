@@ -90,7 +90,7 @@ class ValidationReport:
 
 
 class DetectionValidator:
-    """Detection Validation Monkey — inject fault, assert monitoring saw it."""
+    """Detection Validation Monkey - inject fault, assert monitoring saw it."""
 
     def __init__(
         self,
@@ -123,7 +123,7 @@ class DetectionValidator:
             scenario_name=scenario.name,
             started_at=started.isoformat(),
         )
-        console.rule(f"Scenario: {scenario.id} — {scenario.name}")
+        console.rule(f"Scenario: {scenario.id} - {scenario.name}")
         console.print(scenario.description or "")
 
         # 1) Inject chaos (action.run already sleeps duration then restores).
@@ -249,7 +249,7 @@ class DetectionValidator:
             if missing:
                 raise ValueError(f"Unknown scenario ids: {sorted(missing)}")
         if not scenarios:
-            raise RuntimeError("No scenarios found — add YAML files under scenarios/")
+            raise RuntimeError("No scenarios found - add YAML files under scenarios/")
 
         for scenario in scenarios:
             report.results.append(self.run_scenario(scenario))

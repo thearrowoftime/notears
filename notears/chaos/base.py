@@ -96,7 +96,7 @@ class ChaosAction(abc.ABC):
             self._injected = True
             time.sleep(self.duration_seconds)
             result.ok = True
-        except Exception as exc:  # noqa: BLE001 — surface to report
+        except Exception as exc:  # noqa: BLE001 - surface to report
             result.ok = False
             result.error = str(exc)
         finally:

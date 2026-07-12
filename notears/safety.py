@@ -55,7 +55,7 @@ class SafetyGate:
         if self.dry_run:
             raise PermissionError("Refusing mutate in dry-run mode")
         if not self.confirmed:
-            raise PermissionError("Live confirmation missing — refuse mutate")
+            raise PermissionError("Live confirmation missing - refuse mutate")
 
     def assert_container_allowed(self, name: str, *, role: str | None = None) -> None:
         if name in self.config.safety.deny_containers:

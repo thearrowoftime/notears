@@ -10,7 +10,7 @@ detection_timeout_seconds: 150
 tags: [dns, network]
 expectations:
   - kind: prometheus
-    description: Custom — replace with a PromQL that your lab actually exposes for DNS failures
+    description: Custom - replace with a PromQL that your lab actually exposes for DNS failures
     # Placeholder: count of failed DNS lookups if node_exporter / blackbox is configured.
     # Change this to a metric you really collect, otherwise the scenario will FAIL (by design).
     promql: 'probe_success{job="blackbox-dns"} == 0 or node_dns_failure_total > 0'

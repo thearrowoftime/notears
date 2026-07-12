@@ -43,7 +43,7 @@ class ChaosSessionReport:
 
 
 class ChaosEngine:
-    """NoTears chaos engine — picks and runs fault injections inside a test window."""
+    """NoTears chaos engine - picks and runs fault injections inside a test window."""
 
     def __init__(self, config: AppConfig, gate: SafetyGate, config_dir: Path):
         self.config = config
@@ -149,7 +149,7 @@ class ChaosEngine:
             for h in hosts:
                 if h.name == target:
                     return h
-            # Explicit target requested but blocked — fail closed, never bypass.
+            # Explicit target requested but blocked - fail closed, never bypass.
             raise PermissionError(
                 f"Host '{target}' not eligible for {action} "
                 f"(deny-list / protect_control_plane / allow_actions)"

@@ -2,14 +2,14 @@
 
 Safe chaos engineering + detection validation for homelab k3s / Prometheus stacks.
 
-Inspired by Netflix Chaos Monkey — with guardrails so you (ideally) shed **no tears**.
+Inspired by Netflix Chaos Monkey - with guardrails so you (ideally) shed **no tears**.
 
 **Designed to pair with** [small-homelab-boi](https://github.com/thearrowoftime/small-homelab-boi)
 (Docker “VMs” + Ansible + k3s + kube-prometheus-stack).
 
 | Mode | Job |
 |------|-----|
-| **Chaos** | Randomly or deliberately stop containers, restart services, disable interfaces, break DNS, or isolate hosts/CIDRs inside a test window — and **always restore**. |
+| **Chaos** | Randomly or deliberately stop containers, restart services, disable interfaces, break DNS, or isolate hosts/CIDRs inside a test window - and **always restore**. |
 | **Detect** | Run those scenarios and check whether **Prometheus** saw the signal and **Alertmanager** fired the expected alert. |
 
 Default posture: **dry-run**. Mutations require `--live` plus a confirmation phrase.
@@ -64,7 +64,7 @@ notears -c config.yaml chaos once
 notears -c config.yaml chaos once -a kill_container -t shb-worker2
 notears -c config.yaml detect run
 
-# LIVE — actually mutates the lab
+# LIVE - actually mutates the lab
 notears -c config.yaml --live --confirm "I UNDERSTAND THIS WILL BREAK THINGS" \
   chaos once -a restart_service -t worker1:k3s-agent
 ```
@@ -81,7 +81,7 @@ notears -c config.yaml --live --confirm "I UNDERSTAND THIS WILL BREAK THINGS" \
 
 ## Detection scenarios
 
-YAML files under `scenarios/`. Each declares a chaos action plus Prometheus / Alertmanager expectations. Tune `promql` / `alertname` to your real kube-prometheus-stack rules — scenarios should **fail** if monitoring does not see what you claim.
+YAML files under `scenarios/`. Each declares a chaos action plus Prometheus / Alertmanager expectations. Tune `promql` / `alertname` to your real kube-prometheus-stack rules - scenarios should **fail** if monitoring does not see what you claim.
 
 ## Layout
 

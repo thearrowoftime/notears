@@ -17,12 +17,12 @@ from notears.safety import SafetyGate
 
 app = typer.Typer(
     name="notears",
-    help="NoTears — chaos engineering + detection validation for homelabs",
+    help="NoTears - chaos engineering + detection validation for homelabs",
     no_args_is_help=True,
     add_completion=False,
 )
-chaos_app = typer.Typer(help="Chaos — inject faults (dry-run by default)")
-detect_app = typer.Typer(help="Detect — prove monitoring saw the fault")
+chaos_app = typer.Typer(help="Chaos - inject faults (dry-run by default)")
+detect_app = typer.Typer(help="Detect - prove monitoring saw the fault")
 app.add_typer(chaos_app, name="chaos")
 app.add_typer(detect_app, name="detect")
 
