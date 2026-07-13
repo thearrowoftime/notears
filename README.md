@@ -1,4 +1,4 @@
-# NoTears
+# notears
 
 Safe chaos engineering + detection validation for homelab k3s / Prometheus stacks.
 
@@ -25,7 +25,7 @@ Default posture: **dry-run**. Mutations require `--live` plus a confirmation phr
 
 ## Compatibility with small-homelab-boi
 
-| Lab | NoTears |
+| Lab | notears |
 |-----|---------|
 | Containers `shb-worker1` / `shb-worker2` | `kill_container` targets |
 | SSH ports `2222` / `2223` | service / DNS / network chaos |
@@ -96,7 +96,3 @@ notears/
 ├── config.example.yaml
 └── reports/
 ```
-
-## License
-
-MIT
