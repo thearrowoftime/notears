@@ -5,7 +5,8 @@ Safe chaos engineering + detection validation for homelab k3s / Prometheus stack
 Inspired by Netflix Chaos Monkey - with guardrails so you (ideally) shed **no tears**.
 
 **Designed to pair with** [small-homelab-boi](https://github.com/thearrowoftime/small-homelab-boi)
-(Docker “VMs” + Ansible + k3s + kube-prometheus-stack).
+(Docker “VMs” + Ansible + k3s + kube-prometheus-stack) and
+[sneaky-boi](https://github.com/thearrowoftime/sneaky-boi) (homelab secret scanner).
 
 | Mode | Job |
 |------|-----|
@@ -33,13 +34,17 @@ Default posture: **dry-run**. Mutations require `--live` plus a confirmation phr
 | Alertmanager `localhost:30093` | alert expectations |
 | SSH key `../small-homelab-boi/docker/ssh/id_ed25519` | default `config.example.yaml` path |
 
-Clone both repos as siblings:
+Clone the companion repos as siblings:
 
 ```text
 ~/Projects/
   small-homelab-boi/
   notears/
+  sneaky-boi/
 ```
+
+`notears doctor` will optionally run [sneaky-boi](https://github.com/thearrowoftime/sneaky-boi)
+against this config dir and `../small-homelab-boi` when the scanner is installed.
 
 ## Install
 
@@ -50,6 +55,9 @@ python -m venv .venv
 # Windows: .\.venv\Scripts\Activate.ps1
 # Unix:    source .venv/bin/activate
 pip install -e ".[dev]"
+# optional secret scanner used by `notears doctor`
+pip install -e ../sneaky-boi
+# or: pip install 'git+https://github.com/thearrowoftime/sneaky-boi.git'
 cp config.example.yaml config.yaml
 ```
 
